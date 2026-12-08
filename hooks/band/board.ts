@@ -1,7 +1,7 @@
 // The task board: one self-contained HTML page built from the band's CSV ledgers.
 // No server and no network: inline CSS, inline SVG and a few lines of script.
 
-import { LOGO_PATHS, LOGO_VIEWBOX } from './logo'
+import { LOGO_BOX, LOGO_PATHS, LOGO_VIEWBOX } from './logo'
 
 export const duration = (minutes: number) =>
   minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h ${minutes % 60}m`
@@ -88,14 +88,17 @@ const day = (ms: number) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-// Project colours, in sidebar order; the share card carries a gradient for each.
-const PALETTE = ['#5fe08a', '#7c8cff', '#2fd4c0', '#ff8a3d', '#ff6fb5', '#ffd166', '#4cc3ff', '#b26bff']
+// FSG Brand Guide 2026: cyan first, then the guide's asset colours, which it allows where a chart needs more than one hue.
+// Project colours, in sidebar order; the share card carries a fill for each.
+const PALETTE = ['#00A3E6', '#F33FA9', '#FA6D1C', '#8C52FF', '#F5C645', '#21C55E']
 
-const LIGHT = 'color-scheme:light;--bg:#f5f5f3;--panel:#fff;--card:#fff;--line:#ebeae6;--line2:#dedcd6;--text:#1d1c1a;--muted:#77756f;--faint:#a9a7a0;--track:#f2f1ed;--segOn:#fff;--tip:#1d1c1a;--tipText:#fff;--ok:#2f7d3b;--okbg:#e8f5e9;--bad:#b4401b;--badbg:#fcebe4;--warn:#946200;--warnbg:#fbf2d7;--nonebg:#f2f1ed;--empty:#eeede9;--tint:.12;--glow:.45;--shadow:0 1px 2px rgba(25,25,15,.05)'
-const MONO_CSS = '"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace'
+const LIGHT = 'color-scheme:light;--bg:#F9FAFB;--panel:#FFFFFF;--card:#FFFFFF;--line:#E8EAED;--line2:#D1D5DB;--text:#061B47;--muted:#6B7280;--faint:#6B7280;--track:#E8EAED;--segOn:#FFFFFF;--tip:#061B47;--tipText:#FFFFFF;--ok:#21C55E;--okbg:rgba(33,197,94,.12);--bad:#FA6D1C;--badbg:rgba(250,109,28,.12);--warn:#6B7280;--warnbg:#E8EAED;--nonebg:#E8EAED;--empty:#E8EAED;--tint:0;--glow:0;--shadow:none'
+// Inter for figures too: the guide has no monospace face. Tabular figures keep columns aligned.
+const MONO_CSS = 'Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif'
 
 // Dark is the default; light (chosen, or the system's when "system" is chosen) keeps the same layout.
-const CSS = `:root{color-scheme:dark;--bg:#060606;--panel:#0c0c0c;--card:linear-gradient(180deg,#0f0f0f,#090909);--line:#1c1c1b;--line2:#262624;--text:#f3f2ee;--muted:#8d8b84;--faint:#5e5c55;--track:#141413;--segOn:#1f1f1d;--tip:#050505;--tipText:#f3f2ee;--ok:#5fe08a;--okbg:#122016;--bad:#ff6b5b;--badbg:#2a1210;--warn:#f1c96b;--warnbg:#2a2412;--nonebg:#161615;--empty:#151514;--tint:.2;--glow:1;--shadow:inset 0 1px 0 rgba(255,255,255,.035),0 20px 50px rgba(0,0,0,.35)}
+// Navy is the only dark surface. White and Gray 200 carry the text, cyan accents. Borders, no shadows, glows or gradients.
+const CSS = `:root{color-scheme:dark;--bg:#061B47;--panel:#061B47;--card:#061B47;--line:rgba(209,213,219,.18);--line2:rgba(209,213,219,.32);--text:#FFFFFF;--muted:#D1D5DB;--faint:rgba(209,213,219,.7);--track:rgba(255,255,255,.06);--segOn:rgba(255,255,255,.12);--tip:#061B47;--tipText:#FFFFFF;--ok:#21C55E;--okbg:rgba(33,197,94,.16);--bad:#FA6D1C;--badbg:rgba(250,109,28,.16);--warn:#F5C645;--warnbg:rgba(245,198,69,.16);--nonebg:rgba(255,255,255,.06);--empty:rgba(255,255,255,.07);--tint:0;--glow:0;--shadow:none}
 :root[data-theme=light]{${LIGHT}}
 @media (prefers-color-scheme:light){:root[data-theme=system]{${LIGHT}}}
 *{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
@@ -103,31 +106,31 @@ const CSS = `:root{color-scheme:dark;--bg:#060606;--panel:#0c0c0c;--card:linear-
 .sprite{position:absolute;width:0;height:0;overflow:hidden}
 .app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
 .side{border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh}
-.brand{display:flex;align-items:center;gap:10px;font:600 15px/1 ${MONO_CSS};padding:0 10px 24px}
-.logo{width:28px;height:32px;flex:none}.logo svg{width:100%;height:100%;display:block}
+.brand{padding:0 10px 28px;color:var(--text)}
+.logo{display:block;width:140px;height:33px}
 .side-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:6px 10px}
 .nav-item{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--muted);font:inherit;padding:8px 10px;border-radius:10px;cursor:pointer;text-align:left}
 .nav-item .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nav-item:hover,.nav-item.on{background:var(--track);color:var(--text)}
 .nav-item .n{font:12px ${MONO_CSS};color:var(--faint)}
-.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 10px var(--c)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c)}
 .side-foot{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--faint);padding:12px 2px 0 10px;border-top:1px solid var(--line)}.foot-text{flex:1;min-width:0}.foot-sep{width:1px;align-self:stretch;margin:4px 0;background:var(--line)}
 .theme{display:grid;place-items:center;width:34px;height:34px;flex:none;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer}.theme:hover{background:var(--track);color:var(--text)}.theme svg{display:none}.theme[data-choice=system] .i-system,.theme[data-choice=light] .i-light,.theme[data-choice=dark] .i-dark{display:block}
 main{padding:26px 32px 56px;min-width:0;max-width:1400px;width:100%;margin:0 auto}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
 .crumb{color:var(--faint);font-size:13px}.crumb b{color:var(--muted);font-weight:500}
-h1{margin:2px 0 0;font-size:26px;font-weight:650;letter-spacing:-.02em}.top p{margin:2px 0 0;color:var(--muted)}
+h1{margin:2px 0 0;font:700 26px/1.2 Poppins,Inter,sans-serif}.top p{margin:2px 0 0;color:var(--muted)}
 .actions{display:flex;gap:10px;align-items:center}
 .seg{display:inline-flex;background:var(--track);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
 .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:6px 12px;border-radius:9px;cursor:pointer}
-.seg button.on{background:var(--segOn);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px var(--line2)}
+.seg button.on{background:var(--segOn);color:var(--text);box-shadow:0 0 0 1px var(--line2)}
 .btn{border:1px solid var(--line2);background:var(--track);color:var(--text);font:inherit;font-size:13px;padding:8px 14px;border-radius:11px;cursor:pointer}.btn:hover{border-color:var(--faint)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .kpi{padding:18px 20px 0;position:relative;overflow:hidden}
 .kpi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:75%;background:radial-gradient(120% 100% at 50% 135%,var(--k),transparent 70%);opacity:var(--tint);pointer-events:none}
 .kpi-label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
-.kpi-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--k);box-shadow:0 0 10px var(--k)}
+.kpi-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--k)}
 .kpi-value{font-size:30px;margin-top:4px;white-space:nowrap}
 .delta{font:12px ${MONO_CSS};margin-left:8px;vertical-align:6px}.up{color:var(--ok)}.down{color:var(--bad)}
 .kpi-note{color:var(--faint);font-size:12px}
@@ -159,7 +162,7 @@ th:first-child,td:first-child{padding-left:22px}th:last-child,td:last-child{padd
 td{padding:11px 10px;border-top:1px solid var(--line);white-space:nowrap;vertical-align:middle}
 th.r,td.r{text-align:right}
 td.name{white-space:normal;min-width:140px;width:100%;max-width:0}.task{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sub{font-size:12px;color:var(--faint)}
-.bar{height:3px;border-radius:2px;margin-top:6px;background:linear-gradient(90deg,var(--c),transparent)}
+.bar{height:3px;border-radius:2px;margin-top:6px;background:var(--c)}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--nonebg);color:var(--muted)}
 .pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
@@ -189,7 +192,7 @@ const APP = `(function () {
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
   var PALETTE = ${JSON.stringify(PALETTE)}
   // Each KPI its own colour pair, apart from the project colours: the line runs from one to the other.
-  var KPI = [['sessions', '#4cc3ff', '#7c8cff'], ['time', '#2fd4c0', '#5fe08a'], ['cost', '#ffd166', '#ff8a3d'], ['tokens', '#ff6fb5', '#b26bff']]
+  var KPI = [['sessions', '#00A3E6', '#00A3E6'], ['time', '#00A3E6', '#00A3E6'], ['cost', '#00A3E6', '#00A3E6'], ['tokens', '#00A3E6', '#00A3E6']]
   function byId(id) { return document.getElementById(id) }
   function h(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e }
   function svg(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e }
@@ -272,7 +275,7 @@ const APP = `(function () {
     if (max <= 0) return s
     var defs = svg('defs', {}, s)
     gradient(defs, 'kl' + i, W, 0, [[0, k[1], 1], [1, k[2], 1]])
-    gradient(defs, 'kf' + i, 0, H, [[0, k[2], .38], [1, k[1], 0]])
+    gradient(defs, 'kf' + i, 0, H, [[0, k[2], .14], [1, k[1], .14]])
     blur(defs, 'kg' + i, 5)
     var line = smooth(vals.map(function (v, j) { return [j * W / Math.max(1, vals.length - 1), H - 6 - v / max * (H - 16)] }))
     svg('path', { d: line + 'L' + W + ',' + H + 'L0,' + H + 'Z', fill: 'url(#kf' + i + ')' }, s)
@@ -317,12 +320,12 @@ const APP = `(function () {
     var y = function (v) { return base - v / max * (base - top) }, acc = keys.map(function () { return 0 }), shapes = []
     layers.forEach(function (r, li) {
       var lower = acc, upper = acc.map(function (a, i) { return a + r[i] }), c = colorOf(projects[li]); acc = upper
-      gradient(defs, 'sf' + li, 0, base, [[0, c, .95], [1, c, .55]])
+      gradient(defs, 'sf' + li, 0, base, [[0, c, .9], [1, c, .9]])
       var up = smooth(upper.map(function (v, i) { return [x(i), y(v)] })), low = smooth(lower.map(function (v, i) { return [x(i), y(v)] }).reverse())
       shapes.push({ d: up + 'L' + low.slice(1) + 'Z', fill: 'url(#sf' + li + ')', top: up })
     })
     var last = shapes[shapes.length - 1]
-    svg('path', { d: last.top + 'L' + W + ',' + base + 'L0,' + base + 'Z', fill: '#5fe08a', filter: 'url(#sglow)', 'class': 'glow' }, box)
+    svg('path', { d: last.top + 'L' + W + ',' + base + 'L0,' + base + 'Z', fill: '#00A3E6', filter: 'url(#sglow)', 'class': 'glow' }, box)
     shapes.forEach(function (s) { svg('path', { d: s.d, fill: s.fill }, box) })
     svg('path', { d: last.top, 'class': 'top-line', 'stroke-width': 1.2 }, box)
     // One dot per session on the axis, at its hour of the day.
@@ -377,14 +380,14 @@ const APP = `(function () {
     })
   }
 
-  // Thermal ramp: a quiet indigo for a little agent time, through red to yellow for the most.
-  var HEAT = [[0, [58, 48, 120]], [.4, [150, 45, 112]], [.65, [235, 72, 58]], [.85, [255, 140, 60]], [1, [255, 214, 102]]]
+  // One hue: a quiet cyan for a little agent time, full FSG cyan for the most.
+  var HEAT = [[0, [8, 70, 125]], [1, [0, 163, 230]]]
   function heatColor(a) {
     for (var i = 1; i < HEAT.length; i++) if (a <= HEAT[i][0]) {
       var lo = HEAT[i - 1], hi = HEAT[i], t = (a - lo[0]) / (hi[0] - lo[0])
       return 'rgb(' + lo[1].map(function (c, j) { return Math.round(c + (hi[1][j] - c) * t) }).join(',') + ')'
     }
-    return 'rgb(255,214,102)'
+    return 'rgb(0,163,230)'
   }
   function hex(cx, cy, r) {
     var d = ''
@@ -452,7 +455,7 @@ const APP = `(function () {
       var up = smooth(upper.map(function (v, i) { return [x(i), y(v)] })), low = smooth(lower.map(function (v, i) { return [x(i), y(v)] }).reverse())
       shapes.push({ d: up + 'L' + low.slice(1) + 'Z', fill: 'url(#cf' + PALETTE.indexOf(colorOf(projects[li])) + ')', top: up })
     })
-    svg('path', { d: shapes[shapes.length - 1].top + 'L' + W + ',' + base + 'L0,' + base + 'Z', fill: '#5fe08a', opacity: .18, filter: 'url(#cglow)' }, g)
+    svg('path', { d: shapes[shapes.length - 1].top + 'L' + W + ',' + base + 'L0,' + base + 'Z', fill: '#00A3E6', opacity: 0 }, g)
     shapes.forEach(function (s) { svg('path', { d: s.d, fill: s.fill }, g) })
   }
 
@@ -506,19 +509,18 @@ const APP = `(function () {
 // The share card stays dark in both themes: an image for X or LinkedIn, not part of the page's look.
 // The page fills its numbers and stream; the logo symbol joins it when the card is saved.
 const SANS = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-const MONO = "'JetBrains Mono', ui-monospace, Menlo, monospace"
+const MONO = SANS
 const cardStat = (y: number, label: string, id: string) =>
-  `<text x="760" y="${y}" font-size="20" fill="#8d8b84">${label}</text><text id="${id}" x="1128" y="${y}" text-anchor="end" font-family="${MONO}" font-size="30" fill="#f3f2ee"></text>`
+  `<text x="760" y="${y}" font-size="20" fill="#D1D5DB">${label}</text><text id="${id}" x="1128" y="${y}" text-anchor="end" font-family="${MONO}" font-size="30" fill="#FFFFFF"></text>`
 const CARD = `<svg id="card" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" font-family="${SANS}">
-<defs>${PALETTE.map((c, i) => `<linearGradient id="cf${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></linearGradient>`).join('')}<filter id="cglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="12"/></filter><radialGradient id="chalo" cx=".62" cy=".8" r=".6"><stop offset="0" stop-color="#5fe08a" stop-opacity=".16"/><stop offset="1" stop-color="#5fe08a" stop-opacity="0"/></radialGradient></defs>
-<rect width="1200" height="630" fill="#070707"/><rect width="1200" height="630" fill="url(#chalo)"/>
-<g id="c-stream"></g><rect y="600" width="1200" height="30" fill="#070707"/>
-<use href="#pt-logo" x="72" y="62" width="48" height="55"/>
-<text x="134" y="98" font-family="${MONO}" font-size="28" font-weight="600" fill="#f3f2ee">ponytail</text>
-<text id="c-scope" x="1128" y="98" text-anchor="end" font-size="20" fill="#8d8b84"></text>
-<text x="72" y="196" font-size="22" fill="#8d8b84">Agent time</text><text id="c-time" x="66" y="292" font-family="${MONO}" font-size="104" font-weight="600" letter-spacing="-5" fill="#f3f2ee"></text>
+<defs>${PALETTE.map((c, i) => `<linearGradient id="cf${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity=".9"/></linearGradient>`).join('')}<filter id="cglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="12"/></filter></defs>
+<rect width="1200" height="630" fill="#061B47"/>
+<g id="c-stream"></g><rect y="600" width="1200" height="30" fill="#061B47"/>
+<use href="#pt-logo" x="72" y="58" width="204" height="48" style="color:#FFFFFF"/>
+<text id="c-scope" x="1128" y="98" text-anchor="end" font-size="20" fill="#D1D5DB"></text>
+<text x="72" y="196" font-size="22" fill="#D1D5DB">Agent time</text><text id="c-time" x="66" y="292" font-family="${MONO}" font-size="104" font-weight="600" letter-spacing="-5" fill="#FFFFFF"></text>
 ${cardStat(172, 'Cost', 'c-cost')}${cardStat(228, 'Tokens', 'c-tokens')}${cardStat(284, 'Sessions', 'c-sessions')}
-<text x="72" y="621" font-family="${MONO}" font-size="15" fill="#5e5c55">measured in Claude Code</text><text x="1128" y="621" text-anchor="end" font-family="${MONO}" font-size="15" fill="#5fe08a">ponytail.dev</text></svg>`
+<text x="72" y="621" font-size="15" fill="#D1D5DB">Measured in Claude Code with ponytail</text></svg>`
 
 // JSON inside a script block: "<" is escaped so no name can close the block.
 const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')
@@ -526,18 +528,18 @@ const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c').
 // Dark, light, system: CSS shows the icon of the current choice.
 const THEME_BUTTON = '<button type="button" class="theme" id="theme" data-choice="dark" aria-label="Theme: dark" title="Theme: dark"><svg class="i-system" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><svg class="i-light" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="i-dark" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>'
 
-// The tab icon: the same face, centred on a square canvas.
-const FAVICON = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-78 0 1241 1241"><g fill="#1d1c1a">${LOGO_PATHS}</g></svg>`)}`
+// The tab icon: a navy tile. The guide's monogram is not bundled here, and the wordmark is unreadable at this size.
+const FAVICON = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="#061B47"/></svg>')}`
 
 const SEARCH_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
 
 export function boardHtml(tasks: Task[], now: number): string {
   const seg = (attr: string, items: [string, string][], on: string) =>
     items.map(([value, label]) => `<button type="button" data-${attr}="${value}"${value === on ? ' class="on"' : ''}>${label}</button>`).join('')
-  return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ponytail board</title><link rel="icon" href="${FAVICON}"><style>${CSS}</style></head>
-<body><svg class="sprite" aria-hidden="true" focusable="false"><symbol id="pt-logo" viewBox="${LOGO_VIEWBOX}"><g fill="#1d1c1a">${LOGO_PATHS}</g></symbol></svg>
+  return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FSG task board</title><link rel="icon" href="${FAVICON}"><style>${CSS}</style></head>
+<body><svg class="sprite" aria-hidden="true" focusable="false"><symbol id="pt-logo" viewBox="${LOGO_VIEWBOX}">${LOGO_PATHS}</symbol></svg>
 <div class="app">
-<aside class="side"><div class="brand"><span class="logo"><svg viewBox="${LOGO_VIEWBOX}" aria-hidden="true"><use href="#pt-logo"/></svg></span>ponytail</div><div class="side-label">Projects</div><nav id="projects"></nav><div class="side-foot"><div class="foot-text">Local board<br>${esc(day(now))}</div><span class="foot-sep"></span>${THEME_BUTTON}</div></aside>
+<aside class="side"><div class="brand"><svg class="logo" viewBox="${LOGO_BOX}" role="img" aria-label="four solutions group"><use href="#pt-logo"/></svg></div><div class="side-label">Projects</div><nav id="projects"></nav><div class="side-foot"><div class="foot-text">Local board<br>${esc(day(now))}</div><span class="foot-sep"></span>${THEME_BUTTON}</div></aside>
 <main>
 <div class="top"><div><div class="crumb">Board / <b id="crumb"></b></div><h1 id="title"></h1><p id="subtitle"></p></div>
 <div class="actions"><div class="seg" role="group" aria-label="Period">${seg('period', [['7', '7d'], ['30', '30d'], ['90', '90d'], ['0', 'All']], '30')}</div><button type="button" class="btn" id="share">Share card</button></div></div>
@@ -549,8 +551,8 @@ export function boardHtml(tasks: Task[], now: number): string {
 <section class="card list"><div class="list-head"><h3>Sessions<span class="n" id="count"></span></h3><label class="search">${SEARCH_ICON}<input id="q" type="search" placeholder="Search sessions" aria-label="Search sessions"></label></div>
 <div class="table-wrap"><table><thead><tr><th>Session</th><th class="r">Agent time</th><th class="r">Cost</th><th class="r">Tokens</th><th class="r">Turns</th><th>Tests</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="card heat"><h3>Activity</h3><div class="sub">Agent time per day, last 12 weeks</div><svg id="heat" role="img" aria-label="Agent time per day, last 12 weeks"></svg>
-<div class="heroes"><div><div class="hero-label"><i style="color:#5fe08a">✦</i>Active days</div><div class="hero-value num" id="h-active"></div><div class="hero-sub" id="h-active-sub"></div></div>
-<div><div class="hero-label"><i style="color:#ffd166">◆</i>Streak</div><div class="hero-value num" id="h-streak"></div><div class="hero-sub" id="h-streak-sub"></div></div></div><div id="facts"></div></section>
+<div class="heroes"><div><div class="hero-label"><i style="color:#00A3E6">✦</i>Active days</div><div class="hero-value num" id="h-active"></div><div class="hero-sub" id="h-active-sub"></div></div>
+<div><div class="hero-label"><i style="color:#00A3E6">◆</i>Streak</div><div class="hero-value num" id="h-streak"></div><div class="hero-sub" id="h-streak-sub"></div></div></div><div id="facts"></div></section>
 </div>
 <footer>Measured by ponytail's band in Claude Code. Cost is the API-priced cost Claude Code reports (/cost), not a bill. Nothing here is estimated.</footer>
 </main></div>
